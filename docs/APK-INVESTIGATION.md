@@ -1,146 +1,66 @@
-# Colony Flow APK Investigation — Handoff
+# Colony Flow APK Investigation — Session Handoff
 
-**Last updated:** 2026-12-10  
+**Updated:** 2026-12-10  
 **Repository:** https://github.com/RahulExe69/Colony-Flow  
-**Release:** https://github.com/RahulExe69/Colony-Flow/releases/tag/Apks  
-**Goal:** Study the known 1.0.58 offline coin/booster mod against its matching original build, then investigate whether the same legitimate behaviour can be recreated on the newer original 1.0.94 build. Keep the original package as the base and do not carry over unrelated or suspicious code.
+**Release assets:** https://github.com/RahulExe69/Colony-Flow/releases/tag/Apks
 
-> **Status: release metadata, public-version research and existing VirusTotal hash lookups are complete. The actual APK/XAPK bytes have NOT yet been unpacked or inspected. No mod has been built. Do not install the mod APK or describe it as cleaned/safe.**
+## Project goal
 
-## 1. Repository and release state
+Compare the original and modded 1.0.58 packages to understand the offline coin/booster change, then investigate a clean implementation on the newer original 1.0.94 build. Use the original package as the base. Do not import the third-party mod's complete native injection payload or bypass licensing, IAP, attestation or integrity checks.
 
-- Repository: `RahulExe69/Colony-Flow`, default branch `main`.
-- Release tag: `Apks`; release ID `476368850`.
-- The repository's source tree currently contains only its minimal README and this handoff document. The game's original source code is not present.
-- These APK/XAPK files are GitHub Release assets, not files committed in the source tree.
-- Handoff commit before this update: `ff701e350d7c8556159a57388f17cf59d13f74cf`.
+## Detailed research
 
-## 2. Current release assets (three packages)
+**Read [IL2CPP-RESEARCH-1.0.58-to-1.0.94.md](./IL2CPP-RESEARCH-1.0.58-to-1.0.94.md) first.** It contains the full matched comparison, relevant class and method tokens, DEX/native-library differences, security observations, current blockers and next-step checklist.
 
-Release metadata was re-fetched on 2026-12-10. The release now has three uploaded binary assets.
+## Verified assets
 
-### A. Latest original candidate — TARGET BUILD
-
-- Filename: `Colony+Flow._1.0.94_APKPure.xapk`
-- Asset ID: `859452862`
-- Size: `359,486,762` bytes (about 343 MiB)
-- SHA-256: `94eae3acd607ed72f9e26a797c2486d8ba6a8c0cda3967d0b67d13b3de8adf57`
-- Download: https://github.com/RahulExe69/Colony-Flow/releases/download/Apks/Colony%2BFlow._1.0.94_APKPure.xapk
-
-**Project decision:** Use this 1.0.94-labelled original XAPK as the intended latest target for a future clean implementation. Its internal manifest/version has not yet been inspected, so the filename is not binary verification.
-
-Public-version cross-checks:
-- APKPure's version page result identifies 1.0.94 as Latest, with a 342.8 MB XAPK dated Dec 4, 2026: https://apkpure.net/de/colony-flow/com.abi.colony.flow/download/1.0.92
-- Aptoide's Colony Flow versions page lists 1.0.94 as the latest version, dated 8 Dec 2026: https://colony-flow.ir.aptoide.com/versions
-- Google Play's official listing confirms an update on Dec 3, 2026, but the accessible listing text does not expose the exact version number: https://play.google.com/store/apps/details?id=com.abi.colony.flow
-- A different APK index (APKPull) still reports 1.0.91 / Nov 27 and is evidently behind those 1.0.94 listings: https://apkpull.com/colony-flow-apk
-
-Conclusion: 1.0.94 is corroborated by two third-party version listings and is the highest-version original candidate supplied in this repo. Treat it as the target package, but do not claim it is the official Google Play version until its manifest and store release metadata are verified.
-
-### B. Matching-version original baseline — REFERENCE BUILD
-
-- Filename: `Colony-Flow-1-0-58_Uptodown.xapk`
+### Original 1.0.58 reference XAPK
 - Asset ID: `859529999`
-- Size: `185,604,501` bytes (about 177 MiB)
 - SHA-256: `8d83afc7423eeb00ab6a55bff37b96560e52bc9f7f0e72664c56657f43135e3d`
-- Download: https://github.com/RahulExe69/Colony-Flow/releases/download/Apks/Colony-Flow-1-0-58_Uptodown.xapk
-
-This filename identifies the original 1.0.58 XAPK, matching the mod's advertised version 1.0.58. It is now the correct *candidate* baseline for identifying mod-specific changes. It still needs its internal versionCode/versionName, package ID, signing certificate and contained APK splits verified.
-
-### C. Modded reference — INVESTIGATION ONLY
-
-- Filename: `Colony.Flow.MOD.APK.V1.0.58.Increase.boosters.Increase.Coins.apk`
-- Asset ID: `859473709`
-- Size: `202,546,264` bytes (about 193 MiB)
-- SHA-256: `077e65ff43df3b221d96e79a552176a245cb79cbf3d41daa22e1ca021bb1e235`
-- Download: https://github.com/RahulExe69/Colony-Flow/releases/download/Apks/Colony.Flow.MOD.APK.V1.0.58.Increase.boosters.Increase.Coins.apk
-
-The filename says v1.0.58 and advertises “Increase boosters / Increase Coins”. An independent mod listing describes those same two features for Colony Flow v1.0.58 (updated Oct 24, 2026): https://evantgames.com/colony-flow-mod-apk/ . That corroborates the mod's advertised feature description, **not its implementation or safety**.
-
-## 3. Correct comparison strategy
-
-We now have the three artifacts needed for a sound staged investigation:
-
-1. Compare original 1.0.58 XAPK (B) with modded 1.0.58 APK (C), after extracting the XAPK and identifying its base APK. First verify that both really have the same package ID, versionName and versionCode. Do not compare the raw XAPK container directly with the APK.
-2. Identify the exact code/resources/manifest changes responsible for the advertised coin and booster behavior, separately from repackaging and unrelated modifications.
-3. Inspect original 1.0.94 XAPK (A) and trace its corresponding resource/reward/spend systems.
-4. Recreate only the intended offline, single-player behavior in the 1.0.94 build, using the original 1.0.94 package as the base. Do not blindly transplant the entire 1.0.58 modded APK or all of its patches.
-
-## 4. Existing VirusTotal reports (hash lookups only)
-
-Only existing reports were queried. No file was submitted or re-submitted by this investigation.
+- File: `Colony-Flow-1-0-58_Uptodown.xapk`
+- Internal manifest: package `com.abi.colony.flow`, versionName `1.0.58`, versionCode `158`.
 
 ### Modded 1.0.58 APK
-
+- Asset ID: `859473709`
 - SHA-256: `077e65ff43df3b221d96e79a552176a245cb79cbf3d41daa22e1ca021bb1e235`
-- Report: https://www.virustotal.com/gui/file/077e65ff43df3b221d96e79a552176a245cb79cbf3d41daa22e1ca021bb1e235
-- Analysis date: `2026-11-20T04:19:46Z`; retrieved `2026-12-10T08:52:15Z`.
-- 70 engines: 1 malicious, 0 suspicious, 60 undetected, 9 type-unsupported.
-- Detection label: `Android.Riskware.Repack.rHDPM`.
+- File: `Colony.Flow.MOD.APK.V1.0.58.Increase.boosters.Increase.Coins.apk`
+- Internal manifest matches the original 1.0.58 package/version.
 
-Interpretation: this is a warning signal for repack-related riskware. It does not alone prove a specific malicious action, but it means the mod must be treated as untrusted until its code and behavior are inspected. The 60 undetected engines do not establish safety.
+### Original 1.0.94 target XAPK
+- Release asset ID: `859452862`
+- Expected release SHA-256: `94eae3acd607ed72f9e26a797c2486d8ba6a8c0cda3967d0b67d13b3de8adf57`
+- Expected release size: 359,486,762 bytes.
+- Release filename: `Colony+Flow._1.0.94_APKPure.xapk`.
 
-### Original 1.0.58 XAPK
+**Important latest-upload issue:** The fresh user-uploaded file at `/mnt/data/Colony+Flow!_1.0.94_APKPure.xapk` was observed as 234,602,496 bytes with SHA-256 `029fad111968aeb20244196cba96aa9f31901c6827f01a4d0c7e66ecbad6bd63`; it fails ZIP validation and does not match the release asset identity. A separate earlier complete extraction directory `/mnt/data/colonyflow_work/orig_1094` remains in the current working runtime and its manifest reports package `com.abi.colony.flow`, versionName `1.0.94`, versionCode `194`, but do not claim that folder is extracted from the malformed current upload. Re-acquire the exact release XAPK and verify its expected hash before any build.
 
-- SHA-256: `8d83afc7423eeb00ab6a55bff37b96560e52bc9f7f0e72664c56657f43135e3d`
-- Report: https://www.virustotal.com/gui/file/8d83afc7423eeb00ab6a55bff37b96560e52bc9f7f0e72664c56657f43135e3d
-- Analysis date: `2026-09-04T16:46:43Z`; retrieved `2026-12-10T09:05:24Z`.
-- 71 engines: 0 malicious, 0 suspicious, 49 undetected, 11 timeout, 1 failure, 10 type-unsupported.
-- VirusTotal identified the file type as ZIP, which is expected for an XAPK container.
+## Actual findings completed
 
-Interpretation: no detections were reported for this container in that scan, but many engines did not give a definitive result. This is not a clean bill of health for every APK inside it.
+- Original 1.0.58 and mod 1.0.58 use identical `libil2cpp.so`, identical `global-metadata.dat`, and identical `ScriptingAssemblies.json`.
+- The 23 native libraries common to original and mod are byte-identical. The mod adds only one native library: `libplatinmods.so` (922,120 bytes, SHA-256 `4d8a7be9600a2779349cf0e0c1991f738b5d5c424983f9b6fd12842b50e4279e`).
+- The mod adds PlatinMods DEX classes, including `com.platinmods.Injection`, which loads `platinmods`. The obfuscated helper displays the text “Dont download mod on other site except Platinmods.com”. The actual coin/booster hook logic appears to be in the native payload, but its exact targets and behavior have not been established.
+- IL2CPP metadata v39 was parsed locally in read-only mode. Original 1.0.94 retains `CoreData.ResourceData`, `CoreData.ResourceType`, `PlayerResourceManager`, `RewardManager`, `BoosterManager`, and `LevelManager`; the detailed document lists relevant method metadata tokens for both versions. Those tokens are **not native code offsets**.
+- 1.0.94's `ResourceData` has `AddResourceValue`, `SubResourceValue`, `SetResourceValue`, `ToJson`, `FromJson`, and cumulative coins/boosters earned/spent fields. This maps the economy API, not the physical save location or exact mod algorithm.
+- The 1.0.94 package inventory includes PairIP/licensing components and `libpairipcore.so`; these are not to be removed or bypassed.
 
-### Original 1.0.94 XAPK
+## Security status
 
-- SHA-256: `94eae3acd607ed72f9e26a797c2486d8ba6a8c0cda3967d0b67d13b3de8adf57`
-- No existing VirusTotal report was found for this hash at lookup time.
-- Status: **unknown**, not clean or safe.
+- Mod APK VirusTotal report: 1 malicious classification out of 70; label `Android.Riskware.Repack.rHDPM`. This is a warning, not conclusive proof of a specific malicious action.
+- Original 1.0.58 XAPK report: 0 detections out of 71, but 11 timeouts, 1 failure and 10 unsupported. Not a safety guarantee.
+- Original 1.0.94 release hash: no existing VirusTotal report found.
+- No file was newly submitted to VirusTotal; standard submissions are shared with its community/partners.
 
-**Submission privacy:** Standard VirusTotal submissions are shared with its community and partners. Do not submit any package unless the user explicitly agrees to that separate sharing action.
+## Current completion state
 
-## 5. Work actually performed and current blocker
+**Research and matched static comparison: partially complete. Mod implementation: NOT completed. No output APK has been created, installed, or runtime-tested.**
 
-### Completed
+Remaining blockers:
+1. Re-acquire a valid 1.0.94 XAPK and verify exact expected SHA-256.
+2. Resolve native CodeRegistration/MetadataRegistration and method-pointer addresses for the current 1.0.94 binary. Never port 1.0.58 offsets.
+3. Fully reverse-engineer and behavior-test the PlatinMods library to identify the actual coin/booster behavior. Do not reuse it blindly.
+4. Establish a validated Android rebuild/sign pipeline. This runtime lacks `apktool`, `jadx`, `apksigner` and `zipalign`; Go is 1.23.2, while the v39-capable `disunity` source inspected requires Go 1.25.4. A re-signed package also needs isolated installation/startup testing because PairIP may enforce integrity/licence checks.
+5. Implement only the intended offline single-player resource behavior on the original 1.0.94 build; leave real-money purchases, licensing and server-side checks intact.
 
-- Re-fetched the current GitHub Release and confirmed all three package assets, asset IDs, file sizes, SHA-256 hashes and download URLs.
-- Found a matching-version original 1.0.58 XAPK for the 1.0.58 mod APK.
-- Identified 1.0.94 as the target original build and cross-checked its version against public third-party version listings.
-- Checked existing VirusTotal records for the mod APK, original 1.0.58 XAPK and original 1.0.94 XAPK.
-- Updated this handoff so a future session knows the chosen baseline, mod reference and target build.
+## Resume instructions
 
-### Not completed
-
-The analysis runtime could not resolve external hosts (DNS failure) when attempting to download the release assets. The GitHub metadata connector can read release metadata but explicitly does not download binary release assets. Therefore:
-- No APK/XAPK bytes have been downloaded into the analysis workspace.
-- No XAPK extraction / split APK / OBB inventory has been done.
-- No package metadata (manifest version, package ID, SDK, permissions, components) has been extracted from these exact uploaded files.
-- No signing-certificate or DEX/resource/native-library comparison has been done.
-- No coin/booster code-path has been traced.
-- No dynamic/emulator/network behavior test has been performed.
-- No malware has been removed; no APK has been patched, rebuilt, signed or install-tested.
-
-**Do not claim the APKs have already been reverse-engineered or cleaned.**
-
-## 6. Next-session technical checklist
-
-1. Obtain the actual bytes for all three release assets in an analysis workspace. Preserve the originals read-only and re-calculate SHA-256 after download to confirm exact identity.
-2. Extract both XAPK containers as ZIP archives. List every entry; identify base APK, config splits, architecture/language/density splits and OBB/data payloads. Do not assume a monolithic APK.
-3. Use `apkanalyzer`/`aapt` and `apksigner` to record package name, versionName, versionCode, min/target SDK, permissions, components and signing certificate SHA-256 for the original 1.0.58 base APK, mod 1.0.58 APK and original 1.0.94 base APK. Verify whether original and mod are truly the same internal build.
-4. Decode with `apktool`; inspect DEX with JADX; inventory native `.so` libraries and assets. Diff matched 1.0.58 files and classify every material addition/removal/change.
-5. Trace coin and booster state: balance read/write, reward grant, spend/deduct, save/restore, and any server validation. “Offline” in a store listing does not prove every economy value is always local.
-6. Map the confirmed mod-specific logic onto the newer 1.0.94 original. Expect method names, offsets, resource IDs and code structure to differ. Do not blindly copy offsets or smali patches from 1.0.58.
-7. Audit unrelated code for dangerous permissions, exported components, boot receivers, dynamic code loading, reflection, native code, suspicious endpoints, trackers and access to personal data.
-8. Use an isolated Android emulator/profile with no personal accounts or files. Start with networking disabled, test normal gameplay, coin earning/spending and booster state persistence; then separately observe network-dependent behavior.
-9. If a clean, minimal implementation is technically possible, rebuild from the original 1.0.94 base, sign with a controlled test key, document the new signing identity, and verify installation/update implications. A modified rebuild will not retain the original publisher's signing identity.
-10. Re-scan and test the final artifact; record hash, certificate, functionality results and residual uncertainties. Scanner results alone never guarantee safety.
-
-## 7. Resume prompt for a fresh session
-
-Read this file first. The chosen plan is fixed:
-- **Reference pair:** original 1.0.58 XAPK vs modded 1.0.58 APK.
-- **Final target:** original 1.0.94 XAPK.
-- **Desired behavior:** understand/recreate only the offline coin/booster increase behavior; do not import the mod's whole binary.
-- **Security status:** mod APK has one repack-riskware detection and remains untrusted; original 1.0.58 XAPK has no detections in an incomplete scan; original 1.0.94 XAPK has no existing report.
-- **Immediate blocker:** obtain the actual binary bytes, verify their hashes and unpack them. No code-level analysis has yet happened.
-
-Continue from the binary acquisition and APK/XAPK inspection steps above; do not ask the user to identify the release files again.
+Do not ask the user to re-identify the original/mod 1.0.58 pair: their hashes and findings are recorded above. Begin with recovering a valid exact 1.0.94 original package, then continue from the technical checklist in [IL2CPP-RESEARCH-1.0.58-to-1.0.94.md](./IL2CPP-RESEARCH-1.0.58-to-1.0.94.md). Do not describe any APK as cleaned, safe, implemented or install-ready until a rebuilt binary has been verified and runtime-tested.
